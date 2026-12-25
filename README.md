@@ -11,3 +11,7 @@
 ## 完整应用的其他本地守卫
 
 业务单据活动表与归档表的头/明细关联键编辑保护均已在完整私有开发树通过隔离 PostgreSQL、后端集成测试和 Chromium 工作流验证，覆盖 `bill_pidno`、`crm_ctmzpt_d`、`bill_pidno_archive`、`crm_ctmzpt_d_archive` 的键字段编辑拒绝、同键普通字段保存和新建态填写。该写接口保护依赖 Spring/JPA、完整表结构和登录权限，不属于本脱敏快照的无数据库回归范围；本仓 CI 继续只验证区域前端合成逻辑与共享导出行数守卫，不声称覆盖业务单据或归档改键、权限矩阵或整卡验收。
+
+## 打印快照状态机（仅私仓验证）
+
+报表打印组件 `ReportPrint.vue` 的过期快照/afterprint 丢失旁路（QI58，私仓提交 `050861a`）同样只在完整私有开发树验证：组件以一次性 `printArmed` 标记区分应用内点击触发的 paired `beforeprint` 与无新点击的后续原生打印，确保残留 `.print-sheets`/`report-printing` 会被清理，同时首次打印快照不被误清空。回归用 `@vue/compiler-sfc` 编译真实 SFC 并由 Playwright headless Chromium 驱动（丢失 afterprint、命名报表重建、正常清理三场景，前端 `node --test tests/*.cjs` 31/31）。该测试依赖完整 Vue SFC、组件样式与浏览器打印事件，不在本脱敏快照镜像范围内；真实打印对话框、PDF/纸质输出、分页与桌面 WebView 差异仍需人工确认，公开 CI 不覆盖该行为。
