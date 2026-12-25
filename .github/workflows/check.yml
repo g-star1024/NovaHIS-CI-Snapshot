@@ -1,4 +1,4 @@
-name: Regional export
+name: NovaHIS sanitized checks
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -15,3 +15,13 @@ jobs:
           node-version: 24
       - run: npm install --ignore-scripts --no-save --no-audit --no-fund vue@3.5.47
       - run: node --test verify.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify export row limit
+        working-directory: export-guard
+        run: |
+          mkdir -p build
+          javac -encoding UTF-8 -d build src/com/novahis/report/ExportRowLimit.java test/ExportRowLimitCheck.java
+          java -ea -cp build ExportRowLimitCheck
