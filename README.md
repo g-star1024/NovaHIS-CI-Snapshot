@@ -14,4 +14,6 @@
 
 ## 打印快照状态机（仅私仓验证）
 
-报表打印组件 `ReportPrint.vue` 的过期快照/afterprint 丢失旁路（QI58，私仓提交 `050861a`）同样只在完整私有开发树验证：组件以一次性 `printArmed` 标记区分应用内点击触发的 paired `beforeprint` 与无新点击的后续原生打印，确保残留 `.print-sheets`/`report-printing` 会被清理，同时首次打印快照不被误清空。回归用 `@vue/compiler-sfc` 编译真实 SFC 并由 Playwright headless Chromium 驱动（丢失 afterprint、命名报表重建、正常清理三场景，前端 `node --test tests/*.cjs` 31/31）。该测试依赖完整 Vue SFC、组件样式与浏览器打印事件，不在本脱敏快照镜像范围内；真实打印对话框、PDF/纸质输出、分页与桌面 WebView 差异仍需人工确认，公开 CI 不覆盖该行为。
+报表打印组件 `ReportPrint.vue` 的过期快照/afterprint 丢失旁路（QI58，私仓提交 `050861a`）同样只在完整私有开发树验证：组件以一次性 `printArmed` 标记区分应用内点击触发的 paired `beforeprint` 与无新点击的后续原生打印，确保残留 `.print-sheets`/`report-printing` 会被清理，同时首次打印快照不被误清空。回归用 `@vue/compiler-sfc` 编译真实 SFC 并由 Playwright headless Chromium 驱动（丢失 afterprint、命名报表重建、正常清理三场景）。该测试依赖完整 Vue SFC、组件样式与浏览器打印事件，不在本脱敏快照镜像范围内；真实打印对话框、PDF/纸质输出、分页与桌面 WebView 差异仍需人工确认，公开 CI 不覆盖该行为。
+
+客户档案主列表 `CustomerListView.vue` 的旧响应覆盖新筛选竞态（QI59，私仓提交 `8879f62`）也只在完整私有开发树验证：`load()` 以实例级递增 revision 丢弃过期关键词/页码的迟到响应，并仅由最新请求复位 loading；回归同样编译真实 SFC + Playwright（可控 Promise 复现响应乱序、最新请求失败后旧响应回填两场景，完整前端 `node --test tests/*.cjs` 33/33）。它依赖完整客户视图、路由、权限 store 与子组件，不在本脱敏快照镜像范围内；预约/逆向列表同型竞态、真实弱网与 HTTP 取消仍未覆盖，公开 CI 不声称覆盖该行为。
