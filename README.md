@@ -6,7 +6,7 @@
 
 ## 导出上限守卫
 
-`export-guard/src/com/novahis/report/ExportRowLimit.java` 是项目销售排行、客户项目明细、未消耗项目、客户收款明细、产品销售明细、客户消费明细、职员工作明细/记录、职员工作汇总（按 GROUP BY 汇总组计数）、职员业绩排行（按“职员×岗位×姓名”GROUP BY 汇总组计数）、业务单据（按“单据×项目”LEFT JOIN 连接行计数）十个报表/视图共用的无第三方依赖生产类。CI 使用 JDK 17 编译该类并验证：0 和 50000 行允许，50001 行返回明确中文错误。完整 SQL、Repository、Vue 页面和真实 PostgreSQL 边界测试仍在私有开发树执行；本公开仓不包含客户数据、密钥、旧客户端二进制或完整私仓应用。
+`export-guard/src/com/novahis/report/ExportRowLimit.java` 是项目销售排行、客户项目明细、未消耗项目、客户收款明细、产品销售明细、客户消费明细、职员工作明细/记录、职员工作汇总（按 GROUP BY 汇总组计数）、职员业绩排行（按“职员×岗位×姓名”GROUP BY 汇总组计数）、业务单据（按“单据×项目”LEFT JOIN 连接行计数）十个报表/视图共用的无第三方依赖生产类，并提供通用 `checkRows(rows,maxRows)` 支撑来电咨询明细的 20000 行上限（其 Repository 以 `LIMIT 20001` 探测、Service 在生成 CSV 前拒绝，前端在 total>20000 时禁用按钮）。CI 使用 JDK 17 编译该类并验证：0 和 50000 行允许、50001 行返回明确中文错误，以及自定义 20000 边界（20000 允许、20001 拒绝）。完整 SQL、Repository、Vue 页面和真实 PostgreSQL 边界测试（含 QI57 合成 20001 行集成测试与 Chromium 下载 QA）仍在私有开发树执行；本公开仓不包含客户数据、密钥、旧客户端二进制或完整私仓应用。
 
 ## 完整应用的其他本地守卫
 

@@ -7,8 +7,12 @@ public final class ExportRowLimit {
     }
 
     public static void checkDetailRows(int rows) {
-        if (rows > DETAIL_ROWS) {
-            throw new IllegalArgumentException("导出超过 50000 行，请缩小查询范围");
+        checkRows(rows, DETAIL_ROWS);
+    }
+
+    public static void checkRows(int rows, int maxRows) {
+        if (rows > maxRows) {
+            throw new IllegalArgumentException("导出超过 " + maxRows + " 行，请缩小查询范围");
         }
     }
 }
