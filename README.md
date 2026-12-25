@@ -19,3 +19,5 @@
 客户档案主列表 `CustomerListView.vue` 的旧响应覆盖新筛选竞态（QI59，私仓提交 `8879f62`）也只在完整私有开发树验证：`load()` 以实例级递增 revision 丢弃过期关键词/页码的迟到响应，并仅由最新请求复位 loading；回归同样编译真实 SFC + Playwright（可控 Promise 复现响应乱序、最新请求失败后旧响应回填两场景，完整前端 `node --test tests/*.cjs` 33/33）。它依赖完整客户视图、路由、权限 store 与子组件，不在本脱敏快照镜像范围内；预约/逆向列表同型竞态、真实弱网与 HTTP 取消仍未覆盖，公开 CI 不声称覆盖该行为。
 
 预约挂号列表 `AppointmentListView.vue` 的查询与「业务全景」抽屉详情竞态（QI60，私仓提交 `0c3f547`）同样只在完整私有开发树验证：`load()` 与 `openHistory()` 各以实例级递增 revision 丢弃旧筛选响应和先点客户的迟到详情，仅最新请求复位 loading/historyLoadingId；回归编译真实 SFC + Playwright（列表乱序覆盖、最新请求失败后旧响应回填、抽屉迟到详情覆盖三场景，完整前端 `node --test tests/*.cjs` 36/36）。它依赖完整预约视图、客户 API、权限 store、表单弹窗与客户全景抽屉，不在本脱敏快照镜像范围内；删除重复提交、弹窗在途关闭迟到回调、逆向生成列表同型竞态与真实弱网仍未覆盖，公开 CI 不声称覆盖该行为。
+
+客户/预约两个表单弹窗在途保存被取消并重开后旧成功回调关闭新弹窗（QI61，私仓提交 `90a1275`）也只在完整私有开发树验证：`CustomerFormModal.vue` 与 `AppointmentFormModal.vue` 各以 `openSession` 会话号守卫关闭动作，旧会话成功仍触发 `saved` 列表刷新但不再关闭重开后的新弹窗；回归编译两个真实 SFC + Playwright（在途保存→取消→重开→旧成功后弹窗保持，及正常成功仍恰好关闭一次，共 4 场景，完整前端 `node --test tests/*.cjs` 40/40）。它依赖完整表单、客户/预约 API、ChoicePicker 与权限 store，不在本脱敏快照镜像范围内；在途取消后旧请求已落库导致的重复提交、删除重复 DELETE/重复审计、编辑并发覆盖与真实弱网仍未覆盖，公开 CI 不声称覆盖该行为。
