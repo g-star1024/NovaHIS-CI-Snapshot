@@ -105,3 +105,7 @@ QI99 完成存款余额与未软删 `POSTED` 流水合计的只读取证/审计�
 ## 客户写入与资料导出审计（仅私仓验证）
 
 客户新增/编辑/导出审计在完整私有 Spring Boot/JPA/PostgreSQL15 开发树完成（QI102，私仓代码提交 `53760cb`，文档提交 `9ed3ab1`）：`CustomerService` 在业务事务内为新增/编辑写 `CUSTOMER_CREATE/CUSTOMER_UPDATE`，审计详情只保留客户编号、状态和编辑字段名，不保存姓名、手机号、备注原值；客户生日资料与介绍客户情况两个真实存在的客户主题 CSV 导出写 `CUSTOMER_EXPORT`，只记录报表类型、字节数、月份和是否提供关键字等元数据，不记录筛选关键字原文。扫描确认 `/customers` 与 `/crm-customers` 本身没有档案导出端点，前端也没有客户档案下载入口，因此未虚构新导出功能。报表切面原先把 GET 导出放在只读且受限 `search_path` 的新事务中；本卡以显式 `public.sys_audit_log` 和方法级 `@ReportExportAudit` 标记，仅允许这两个已标注导出方法在同请求事务写审计，其它报表 GET 保持只读。隔离 PG 新增 2 个 HTTP+数据库审计用例，先复现新增审计和导出审计均为 0 的 RED，修复后 GREEN；客户域回归 14/14、报表授权 8/8、生日报表服务 11/11，完整 `ScopedReportsIntegrationTest` 313/313，后端 package、前端 type-check/build 与交付门禁均通过。公开快照不镜像 JPA 审计事务、报表切面、PG `search_path`、集成测试或完整客户/报表源码，公开 CI 继续只运行既有脱敏合成回归，不声称覆盖客户审计或导出审计能力。
+
+## reverse 产品与证件列表竞态守卫（仅私仓验证）
+
+reverse 产品档案 `ProductListView.vue` 与产品证件 `ProductcmListView.vue` 在完整私有 Vue3 + TypeScript 开发树完成请求竞态分批加固（QI103，私仓代码提交 `b798c2c`，文档提交 `46af574`）：两个列表新增单调 `loadRevision`，过期的成功响应不得覆盖最新筛选结果，最新请求失败后旧请求迟到成功也不得回填，`loading` 只由最新请求收尾。新增 Node 真实 SFC 编译 + Playwright Chromium 测试 4 项，覆盖慢旧响应乱序成功和最新失败后迟到成功，旧码 4/4 复现旧行覆盖/回填，修复后 4/4 通过；`vue-tsc` 与生产构建通过。该实现沿用既有 reverse ListView 轻量序号模式，不涉及后端或 API 契约，也不声称真取消浏览器 HTTP 请求。公开快照不镜像这两个完整 SFC、Playwright 用例或本机浏览器矩阵，公开 CI 继续只运行既有脱敏合成回归，不声称覆盖 reverse 列表竞态能力。
